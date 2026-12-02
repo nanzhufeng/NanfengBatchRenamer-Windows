@@ -3,8 +3,8 @@
 ## Verified
 - Last verified: 2026-12-02 +08:00
 - Branch: main
-- Code baseline: `46e250ec0db5f861ed37218a306adda16c129201`，表头列宽调整为本地未提交源码。
-- Status: Active，v1.2.1 构建及隔离安装验收通过，GitHub 发布进行中。
+- Code baseline: `v1.2.1` / `329d5c6eba9580adcaf65f4cf2cc1cb3fe9c390e`。
+- Status: Active，Windows v1.2.1 已正式发布。
 - Scope: Windows 源码工作台、真实控件、隔离临时文件改名/撤销、BAT启动。详细恢复见 CURRENT_HANDOFF.md。
 
 ## Current
@@ -23,15 +23,15 @@
 | Native UI | PASS | Windows Qt 原生平台核对九处列间双圆点与「关于」按钮，表头拖动和双击用例通过 |
 | BAT launch | PASS | 2026-10-13 源码启动历史验收。本轮核对同一 BAT 的 Python、PySide6 和入口路径 |
 | Package | PASS | v1.2.1 PyInstaller EXE 与 Inno Setup 构建，发布合同 14/14。独立测试安装身份通过安装、启动、EXE 和图标哈希核对及卸载。安装包 NotSigned |
-| Release | PASS | GitHub正式Release v1.2.0；安装包49,057,108字节；远端重下载SHA-256与本地一致 |
+| Release | PASS | [Windows v1.2.1](https://github.com/nanzhufeng/NanfengBatchRenamer-Windows/releases/tag/v1.2.1)，单安装包 49,059,243 字节。标签提交、远端大小和 SHA-256 已核对 |
 
 ## In Progress / Blocked
 无。
 
 ## Gaps
 - 真实多显示器跨DPI、屏幕阅读器、高对比模式及大规模真实文件列表未本轮验证。
-- 未覆盖本机已安装版本，安装器覆盖升级未本轮实测。
+- 本轮通过独立测试安装身份完成安装、启动和卸载。正式安装身份的覆盖升级未实测。
 
 ## Next
 - 用户使用启动_南枫批量改名.bat验收。
-- 用户从GitHub Release下载安装v1.2.0。
+- 可从 GitHub Release 下载 v1.2.1 或使用源码 BAT。
