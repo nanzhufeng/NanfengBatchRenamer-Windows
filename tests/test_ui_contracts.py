@@ -119,10 +119,8 @@ class UiContractTests(unittest.TestCase):
             expected_icon.pixmap(64, 64).toImage(),
         )
         self.assertEqual((self.window.minimumWidth(), self.window.minimumHeight()), (640, 360))
-        self.assertEqual(
-            self.window.table.horizontalScrollBarPolicy(),
-            Qt.ScrollBarPolicy.ScrollBarAlwaysOff,
-        )
+        QTest.qWait(20)  # QTableView applies the scroll range after column layout.
+        self.assertEqual(self.window.table.horizontalScrollBar().maximum(), 0)
         self.assertGreater(self.window.table.columnWidth(4), self.window.table.columnWidth(3))
         self.assertEqual(self.window.findChildren(QScrollArea), [])
         self.assertTrue(self.window.number_separator.alignment() & Qt.AlignmentFlag.AlignLeft)

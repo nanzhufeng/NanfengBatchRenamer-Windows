@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
-from PySide6.QtCore import Qt, QSettings, QSize
+from PySide6.QtCore import QPoint, Qt, QSettings, QSize
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 from batch_renamer.app import MainWindow
@@ -227,5 +227,43 @@ class WorkbenchBehaviorTests(unittest.TestCase):
         self.assertFalse(self.window.table.mask().contains(self.window.table.rect().topLeft()))
         self.assertEqual(len(self.window.rule_cards),5)
         self.assertTrue(all(card.isVisible() for card in self.window.rule_cards))
+
+    def test_drag_and_double_click_column_boundaries_show_full_filenames(self):
+        folder = Path(self.temp.name) / 'files'
+        folder.mkdir()
+        name = '剧集.S01E01.' + 'Long.Media.Release.Name.' * 5 + 'mkv'
+        (folder / name).touch()
+        self.window.path_edit.setText(str(folder))
+        self.window.load_files()
+        table = self.window.table
+        header = table.horizontalHeader()
+        column = 3
+
+        def edge():
+            return QPoint(header.sectionViewportPosition(column) + header.sectionSize(column) - 1,
+                          header.height() // 2)
+
+        initial_width = table.columnWidth(column)
+        start = edge()
+        finish = start + QPoint(40, 0)
+        QTest.mousePress(header.viewport(), Qt.MouseButton.LeftButton, pos=start)
+        QTest.mouseMove(header.viewport(), finish)
+        QTest.mouseRelease(header.viewport(), Qt.MouseButton.LeftButton, pos=finish)
+        self.assertGreater(table.columnWidth(column), initial_width)
+
+        QTest.mouseDClick(header.viewport(), Qt.MouseButton.LeftButton, pos=edge())
+        self.app.processEvents()
+        fitted_width = table.columnWidth(column)
+        displayed_name = table.item(0, column).text()
+        self.assertGreater(fitted_width, initial_width + 40)
+        self.assertGreaterEqual(fitted_width, table.fontMetrics().horizontalAdvance(displayed_name))
+        self.assertGreater(table.horizontalScrollBar().maximum(), 0)
+        self.assertTrue(table.horizontalScrollBar().isVisible())
+
+        self.window.refresh_table()
+        self.window.resize(self.window.width() + 40, self.window.height())
+        self.app.processEvents()
+        self.assertEqual(table.columnWidth(column), fitted_width)
+        self.assertEqual(table.item(0, column).text(), displayed_name)
 
 if __name__=='__main__': unittest.main()

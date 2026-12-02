@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from math import ceil
-from PySide6.QtCore import Qt, QByteArray, QSize, QSettings, QTimer, QEvent
+from PySide6.QtCore import Qt, QByteArray, QRectF, QSize, QSettings, QTimer, QEvent
 from PySide6.QtGui import QColor, QIcon, QPainter, QPainterPath, QPen, QPixmap, QRegion
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (QApplication, QWidget, QFrame, QLabel, QPushButton, QCheckBox,
@@ -128,13 +128,62 @@ class Switch(CheckBox):
         p.setBrush(QColor('#FFFFFF')); p.drawEllipse(x,3,radius,radius)
         p.end()
 
+class ColumnResizeHeader(QHeaderView):
+    def paintSection(self, painter, rect, column):
+        super().paintSection(painter, rect, column)
+        if rect.isEmpty():
+            return
+
+        # Inset by one pixel so both dots stay inside the section's paint clip.
+        x = rect.right() - 0.5
+        y = rect.top() + rect.height() / 2
+        painter.save()
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor('#ABB3BA'))
+        for offset in (-2.7, 2.7):
+            painter.drawEllipse(QRectF(x - 1.1, y + offset - 1.1, 2.2, 2.2))
+        painter.restore()
+
+
 class WorkbenchTable(QTableWidget):
-    def resizeEvent(self,event):
-        super().resizeEvent(event); self.fit_columns()
+    def __init__(self, rows, columns):
+        super().__init__(rows, columns)
+        self.setHorizontalHeader(ColumnResizeHeader(Qt.Orientation.Horizontal, self))
+        self._adjusted_column_widths = {}
+        self._fitting_columns = False
+
+    def enable_column_adjustment(self):
+        header = self.horizontalHeader()
+        header.setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
+        # A handle double-click uses Qt's resizeColumnToContents. Include
+        # long names outside the visible rows when measuring that column.
+        header.setResizeContentsPrecision(-1)
+        header.sectionResized.connect(self._remember_column_width)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+        self.setHorizontalScrollMode(QTableWidget.ScrollMode.ScrollPerPixel)
+
+    def _remember_column_width(self, column, old_width, width):
+        if not self._fitting_columns and not getattr(self.window(), '_applying_ui_scale', False):
+            self._adjusted_column_widths[column] = width
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.fit_columns()
+
     def fit_columns(self):
+        if self._fitting_columns:
+            return
         available=self.viewport().width(); total=sum(COLUMN_WEIGHTS)
         widths=[round(available*w/total) for w in COLUMN_WEIGHTS]; widths[-1]=available-sum(widths[:-1])
-        for i,w in enumerate(widths): self.setColumnWidth(i,w)
+        self._fitting_columns = True
+        try:
+            for column, default_width in enumerate(widths):
+                width = self._adjusted_column_widths.get(column, default_width)
+                if self.columnWidth(column) != width:
+                    self.setColumnWidth(column, width)
+        finally:
+            self._fitting_columns = False
         r=18*getattr(self.window(),'_ui_scale',1)
         path=QPainterPath(); path.moveTo(0,r); path.quadTo(0,0,r,0)
         path.lineTo(self.width()-r,0); path.quadTo(self.width(),0,self.width(),r)
@@ -239,6 +288,7 @@ class SettingsDialog(PopupSurface):
         review=button('功能审阅  ▾'); review.setCheckable(True); l.addWidget(review)
         self.review=label('类型筛选：保留，位于来源卡；减少格式干扰。\n包含扩展名：保留，位于规则标题；明确改名范围。\n五组规则：保留并默认展开；可直接预览与独立重置。\n撤销：保留在动作条；恢复最近一次成功批次。\n包含子文件夹：保留，勾选后重新读取；包含所有层级，仍在原目录改名。')
         self.review.setText(self.review.text()+'\n窗口大小记忆：保留，关闭时自动保存；下次恢复大小与最大化状态，无需额外按键。')
+        self.review.setText(self.review.text()+'\n表头列宽：保留拖动和双击适宽，入口在列标题边界；方便查看完整文件名。')
         self.review.setObjectName('sub'); self.review.setWordWrap(True); self.review.hide(); l.addWidget(self.review)
         review.toggled.connect(self.review.setVisible); l.addStretch()
         controls=QHBoxLayout(); controls.addStretch(); cancel=button('取消'); save=button('保存','primary')
@@ -302,8 +352,9 @@ class WorkbenchWindow(OriginalWindow):
         self.table.verticalHeader().hide(); self.table.setAlternatingRowColors(True); self.table.setShowGrid(False)
         self.table.setWordWrap(False); self.table.setTextElideMode(Qt.TextElideMode.ElideRight)
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows); self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
-        self.table.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Fixed)
+        self.table.enable_column_adjustment()
+        for column in range(self.table.columnCount()):
+            self.table.horizontalHeaderItem(column).setToolTip('拖动表头右边界调宽或调窄，双击边界按内容适宽。')
         self.table.horizontalHeader().setSectionsClickable(True); self.table.horizontalHeader().setSortIndicatorShown(True)
         self.table.horizontalHeader().setFixedHeight(38); self.table.verticalHeader().setDefaultSectionSize(38)
         self.table.viewport().installEventFilter(self); self.table.cellClicked.connect(self.copy_table_cell)
@@ -322,7 +373,7 @@ class WorkbenchWindow(OriginalWindow):
         l.addSpacing(26); self.open_folder_btn=button('打开当前目录','nav','folder'); self.open_logs_btn=button('打开日志','nav','file')
         self.open_folder_btn.clicked.connect(self.open_current_folder); self.open_logs_btn.clicked.connect(self.open_logs)
         l.addWidget(self.open_folder_btn); l.addWidget(self.open_logs_btn); l.addStretch()
-        self.settings_btn=button('设置','neutral','settings'); self.about_btn=button('关于软件','neutral','info')
+        self.settings_btn=button('设置','neutral','settings'); self.about_btn=button('关于','neutral','info')
         self.settings_btn.clicked.connect(lambda:SettingsDialog(self).exec()); self.about_btn.clicked.connect(self.show_about)
         l.addWidget(self.settings_btn); l.addWidget(self.about_btn); return card
 

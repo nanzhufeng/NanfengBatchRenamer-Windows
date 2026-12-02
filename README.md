@@ -10,9 +10,9 @@
 
 ![南枫批量改名 Windows 界面预览](docs/images/app-preview.png)
 
-预览图来自 Windows v1.2.0 的真实 Qt 工作台，视口 1820×1130，使用隔离演示文件，不包含用户文件或个人路径。
+预览图来自 Windows v1.2.1 的实际 Qt 工作台，视口 1820×1130，使用隔离演示文件。
 
-[下载 Windows v1.2.0 安装包](https://github.com/nanzhufeng/NanfengBatchRenamer-Windows/releases/tag/v1.2.0)。安装包未签名，Windows 可能显示 SmartScreen 提示。
+[下载 Windows v1.2.1 安装包](https://github.com/nanzhufeng/NanfengBatchRenamer-Windows/releases/tag/v1.2.1)。安装包未签名，Windows 可能显示 SmartScreen 提示。
 
 ## 启动方式
 
@@ -38,12 +38,7 @@ logs\app_stdout.txt
 
 GitHub Release 默认提供 Inno Setup 7 x64 Windows 安装程序。BAT 启动器保留用于源码调试与问题排查。
 
-Windows v1.1.6 发布文件：
-
-```text
-NanfengBatchRenamer-Windows-v1.1.6-Setup.exe
-NanfengBatchRenamer-Windows-v1.1.6-Setup.exe.sha256
-```
+当前 Release 提供 `NanfengBatchRenamer-Windows-v1.2.1-Setup.exe`。SHA-256 核对记录见 [当前交接](docs/CURRENT_HANDOFF.md)。
 
 升级后若第三方桌面整理软件仍显示旧图标，请重启该桌面整理软件一次。安装程序已让快捷方式引用版本化 ICO，但第三方整理软件可能继续保留旧快捷方式位图缓存。
 
