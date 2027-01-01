@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from math import ceil
+from string import Template
 from PySide6.QtCore import Qt, QByteArray, QRectF, QSize, QSettings, QTimer, QEvent
 from PySide6.QtGui import QColor, QIcon, QPainter, QPainterPath, QPen, QPixmap, QRegion
 from PySide6.QtSvg import QSvgRenderer
@@ -44,10 +45,10 @@ def icon(name, color='#526170'):
     painter=QPainter(pixmap); QSvgRenderer(QByteArray(svg.encode())).render(painter); painter.end()
     return QIcon(pixmap)
 
-STYLE = '''
-QWidget {font-family:"Microsoft YaHei";font-size:13px;color:#233342;background:transparent;}
+STYLE = Template('''
+QWidget {font-family:"Microsoft YaHei";font-size:13px;color:$text;background:transparent;}
 QMainWindow,QWidget#canvas {background:#EEEEEE;}
-QFrame#card,QFrame#sidebar,QFrame#rulesPanel,QFrame#aboutCard {background:#FFFFFF;border:0;border-radius:18px;}
+QFrame#card,QFrame#sidebar,QFrame#rulesPanel,QFrame#aboutCard {background:$surface;border:0;border-radius:18px;}
 QFrame#managementActions,QFrame#processingActions {background:#F7F7F7;border:0;border-radius:24px;}
 QFrame#rule {background:#F4F4F4;border:0;border-radius:12px;}
 QFrame#aboutSection {background:#F4F4F4;border:0;border-radius:12px;}
@@ -71,11 +72,11 @@ QPushButton#primary:disabled {background:#CDD3E5;color:#FFFFFF;}
 QPushButton#apricot {background:#FFF0E3;color:#A9744D;}
 QPushButton#apricot:hover {background:#F6E6D8;}
 QPushButton#lavender {background:#F1EBFC;color:#8066AA;}
-QPushButton#pale {background:#EDF2FF;color:#5269AC;}
+QPushButton#pale {background:$selection;color:#5269AC;}
 QPushButton#green {background:#E7EFE9;color:#557562;}
 QPushButton#type:checked {background:#E7EFE9;color:#557562;}
 QPushButton#format {border-radius:14px;}
-QPushButton#format:checked {background:#EDF2FF;color:#5269AC;}
+QPushButton#format:checked {background:$selection;color:#5269AC;}
 QPushButton#nav {background:transparent;text-align:left;padding-left:10px;}
 QPushButton#nav:hover {background:#F4F4F4;}
 QPushButton#reset {background:#EAEAEA;border-radius:8px;font-size:11px;padding:0 6px;}
@@ -86,8 +87,13 @@ QPushButton#popupClose:pressed {background:#DCDCDC;}
 QPushButton#popupClose:focus {background:#E6EAF1;}
 QLineEdit,QSpinBox,QComboBox {border:0;background:#EEEEEE;border-radius:8px;padding:0 9px;}
 QLineEdit:focus,QSpinBox:focus,QComboBox:focus {background:#E8ECF2;}
-QFrame#rule QLineEdit,QFrame#rule QSpinBox,QFrame#rule QComboBox {background:#FFFFFF;}
-QFrame#rule QLineEdit:focus,QFrame#rule QSpinBox:focus,QFrame#rule QComboBox:focus {background:#EDF2FF;}
+QFrame#rule QLineEdit,QFrame#rule QSpinBox,QFrame#rule QComboBox {background:$surface;}
+QFrame#rule QLineEdit:focus,QFrame#rule QSpinBox:focus,QFrame#rule QComboBox:focus {background:$selection;}
+QMenu {background:$surface;color:$text;font-size:10pt;border:0;border-radius:11px;padding:6px;}
+QMenu::item {min-height:22px;margin:1px 0;padding:3px 12px;border-radius:6px;}
+QMenu::item:selected {background:$selection;color:$text;}
+QMenu::item:disabled {background:transparent;color:#667782;}
+QMenu::separator {height:1px;background:#E1E5E7;margin:3px 6px;}
 QSpinBox {padding-right:25px;}
 QComboBox {padding-right:28px;}
 QComboBox::drop-down {border:0;width:28px;background:transparent;}
@@ -98,13 +104,13 @@ QCheckBox {spacing:7px;}
 QCheckBox::indicator {width:16px;height:16px;border:0;border-radius:3px;background:#D3D7DC;}
 QCheckBox::indicator:checked {background:#6075C8;}
 QCheckBox:disabled {color:#9AA3AD;}
-QTableWidget {border:0;background:#FFFFFF;alternate-background-color:#FAFAFA;selection-background-color:#EDF2FF;gridline-color:transparent;}
+QTableWidget {border:0;background:$surface;alternate-background-color:#FAFAFA;selection-background-color:$selection;gridline-color:transparent;}
 QHeaderView {background:#FAFAFA;border:0;padding:0;}
 QHeaderView::section {background:#FAFAFA;border:0;padding:8px 2px;font-size:12px;}
 QScrollBar:vertical {background:#F4F4F4;width:8px;border:0;}
 QScrollBar::handle:vertical {background:#CDD1D3;border-radius:4px;min-height:24px;}
 QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical {height:0;}
-'''
+''').substitute(surface='#FFFFFF', text='#233342', selection='#EDF2FF')
 
 class CheckBox(QCheckBox):
     def paintEvent(self,event):

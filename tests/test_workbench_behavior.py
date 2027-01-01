@@ -10,8 +10,9 @@ from unittest.mock import patch
 os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
 from PySide6.QtCore import QPoint, Qt, QSettings, QSize
+from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QMenu
 from batch_renamer.app import MainWindow
 from batch_renamer.core.executor import RenameExecutor
 from batch_renamer.ui.workbench import SettingsDialog, MessageDialog, IMAGE_FORMATS, VIDEO_FORMATS, COLUMN_WEIGHTS
@@ -29,6 +30,36 @@ class WorkbenchBehaviorTests(unittest.TestCase):
 
     def tearDown(self):
         self.window.close(); self.window.deleteLater(); self.app.processEvents(); self.temp.cleanup()
+
+    def test_text_context_menu_renders_workbench_surface_and_keyboard_selection(self):
+        field = self.window.find_text
+        field.setText('shot')
+        field.selectAll()
+        point = field.rect().center()
+        event = QContextMenuEvent(QContextMenuEvent.Reason.Mouse, point, field.mapToGlobal(point))
+        QApplication.sendEvent(field, event)
+        self.app.processEvents()
+
+        menu = self.app.activePopupWidget()
+        self.assertIsInstance(menu, QMenu)
+        self.addCleanup(lambda: menu.close() if self.app.activePopupWidget() is menu else None)
+        QTest.keyClick(menu, Qt.Key.Key_Down)
+        self.app.processEvents()
+        selected = menu.activeAction()
+        self.assertIsNotNone(selected)
+        self.assertTrue(selected.isEnabled())
+
+        selected_row = menu.actionGeometry(selected)
+        image = menu.grab().toImage()
+        ratio = image.devicePixelRatio()
+        self.assertEqual(image.pixelColor(round(menu.width() / 2 * ratio), round(ratio)).getRgb(),
+                         (255, 255, 255, 255))
+        self.assertEqual(image.pixelColor(round((selected_row.right() - 4) * ratio),
+                                          round(selected_row.center().y() * ratio)).name(), '#edf2ff')
+        QTest.keyClick(menu, Qt.Key.Key_Escape)
+        self.app.processEvents()
+        self.assertIsNone(self.app.activePopupWidget())
+        self.assertEqual(field.text(), 'shot')
 
     def test_type_switch_preserves_layout_and_scans_only_visible_group(self):
         folder=Path(self.temp.name)/'files'; folder.mkdir()
