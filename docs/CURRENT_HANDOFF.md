@@ -1,5 +1,13 @@
 # 南枫批量改名当前交接
 
+## 2027-01-01 Windows v1.2.2 发布
+
+- 文本右键菜单采用灰白工作台的白底、深色文字和淡靛色高亮。Windows Qt 浅色和深色模式下，路径框、规则文字框和数字框均通过菜单显示和键盘操作检查。
+- 49 项回归、源码编译、图标校验、源码 BAT 启动及发布合同 14/14 通过。独立测试安装身份完成安装、启动和卸载，安装后的 EXE 和图标与正式构建源文件哈希一致。正式安装身份覆盖升级待实测。
+- `v1.2.2` 指向 `26ffcffd7ee79b9f7aeecd7cbc5a1e70306c2c6a`。发布包含 Windows 安装包和 SHA-256 文件。[GitHub Release](https://github.com/nanzhufeng/NanfengBatchRenamer-Windows/releases/tag/v1.2.2)
+- 安装包 `NanfengBatchRenamer-Windows-v1.2.2-Setup.exe` 为 49,057,694 字节，Authenticode 为 `NotSigned`。GitHub 重新下载后的 SHA-256 为 `a29bc8682d256003ea56b1d7aedb9e0d6852ba88338dfbc8000d09a47875f2d4`，与本地安装包一致。
+- 项目安装包位于 `release/`，本地上传副本位于 `D:/ReleaseUploads/NanfengBatchRenamer-Windows-v1.2.2/`。构建与远端核验记录位于 `artifacts/release-v122/`。
+
 ## 2026-12-02 Windows v1.2.1 发布
 
 - 使用 [源码 BAT](../启动_南枫批量改名.bat) 打开当前修改版。B 方案将列标题右边界换成两个小灰点，拖动可调宽或调窄，双击按整列内容适宽。刷新、排序和窗口缩放保留本次窗口内的调整。侧栏「关于软件」改为「关于」。
